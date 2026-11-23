@@ -4,8 +4,9 @@ from .identity_bank import IdentityBank
 
 
 class LazySwapper:
-    def __init__(self, settings):
+    def __init__(self, settings, backend="simswap"):
         self.settings = settings
+        self.backend = backend
         self.instance = None
 
     @property
@@ -14,8 +15,12 @@ class LazySwapper:
 
     def swap(self, *args, **kwargs):
         if self.instance is None:
-            from ..backends.simswap_backend import SimSwapBackend
-            self.instance = SimSwapBackend(self.settings)
+            if self.backend == "gan_maison" or getattr(self.settings, "swapper_model", "simswap") == "gan_maison":
+                from ..backends.gan_maison_backend import GanMaisonBackend
+                self.instance = GanMaisonBackend(self.settings)
+            else:
+                from ..backends.simswap_backend import SimSwapBackend
+                self.instance = SimSwapBackend(self.settings)
         return self.instance.swap(*args, **kwargs)
 
 
@@ -25,8 +30,8 @@ class ProcessingService:
         self._key = None
         self._pipeline = None
 
-    def pipeline(self, settings):
-        key = (settings.root, settings.device, settings.crop_size, settings.segmentation)
+    def pipeline(self, settings, swapper_backend="simswap"):
+        key = (settings.root, settings.device, settings.crop_size, settings.segmentation, swapper_backend)
         if self._pipeline is None or key != self._key:
             from ..backends.insightface_backend import InsightFaceBackend
             # Un seul générateur actif à la fois, pour la VRAM de la RTX 3060.
@@ -37,7 +42,7 @@ class ProcessingService:
                 old.swapper = None
             if self._recognizer is None or self._key[:2] != key[:2]:
                 self._recognizer = InsightFaceBackend(settings)
-            self._pipeline = Pipeline(self._recognizer, LazySwapper(settings), IdentityBank(settings.bank, self._recognizer))
+            self._pipeline = Pipeline(self._recognizer, LazySwapper(settings, backend=swapper_backend), IdentityBank(settings.bank, self._recognizer))
             self._pipeline._session_identities = session
             self._key = key
         return self._pipeline

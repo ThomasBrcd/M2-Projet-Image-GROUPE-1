@@ -20,6 +20,20 @@ class InsightFaceBackend:
         if not recognition_path.is_file():
             raise ModelError(f"Modèle de reconnaissance absent : {recognition_path}")
         try:
+            import os
+            try:
+                import torch
+                torch_lib = os.path.join(os.path.dirname(torch.__file__), "lib")
+                if os.path.isdir(torch_lib):
+                    os.environ["PATH"] = torch_lib + os.pathsep + os.environ.get("PATH", "")
+                    if hasattr(os, "add_dll_directory"):
+                        try:
+                            os.add_dll_directory(torch_lib)
+                        except OSError:
+                            pass
+            except Exception:
+                pass
+
             import onnxruntime as ort
             ort.disable_telemetry_events()
             from insightface.model_zoo import get_model

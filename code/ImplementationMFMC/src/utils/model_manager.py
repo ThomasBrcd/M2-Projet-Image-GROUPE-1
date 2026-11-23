@@ -46,6 +46,8 @@ SPECS = {
                           pickle=True),
     "independent": ModelSpec("independent", "evaluation/recognizer.onnx",
                              "Modèle indépendant, prétraitement ArcFace ONNX documenté ; installation manuelle"),
+    "gan_maison": ModelSpec("gan_maison", "GanMaison/lite_generator_best.pth",
+                            "Distillation SimSwap 512 locale (CustomLiteGenerator 8 blocs)"),
 }
 
 

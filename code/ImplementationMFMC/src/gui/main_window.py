@@ -75,6 +75,11 @@ class MainWindow(QMainWindow):
         self.models_button = QPushButton("Modèles et CUDA")
         self.bank_import = QPushButton("Importer une banque…")
         self.bank_generate = QPushButton("Générer avec StyleGAN2…")
+
+        self.btn_realtime = QPushButton("Ouvrir Flux Temps Réel")
+        header.addWidget(self.btn_realtime)
+        self.btn_realtime.clicked.connect(self._open_realtime)
+
         for button in (self.models_button, self.bank_import, self.bank_generate):
             header.addWidget(button)
         layout.addLayout(header)
@@ -245,6 +250,21 @@ class MainWindow(QMainWindow):
         fit.clicked.connect(lambda: [self.before_view.reset_zoom(), self.after_view.reset_zoom()])
         self.boxes.toggled.connect(self._overlays)
         self.masks.toggled.connect(self._overlays)
+
+    def _open_realtime(self):
+        """Ouvre la fenêtre temps réel, avec ou sans visage de référence initial."""
+        visage_reference = None
+        image_reference = None
+        
+        # Si l'utilisateur a DÉJÀ préparé un visage dans l'interface principale, on le récupère
+        if getattr(self, 'reference_faces', None) and self.reference_list.currentRow() >= 0:
+            visage_reference = self.reference_faces[self.reference_list.currentRow()]
+            image_reference = self.reference
+            
+        # On ouvre la fenêtre (visage_reference et image_reference seront transmis)
+        from .realtime_window import RealtimeWindow
+        self.rt_window = RealtimeWindow(self.service, self.settings(), visage_reference, image_reference, self)
+        self.rt_window.show()
 
     def settings(self):
         return Settings(device=self.device.currentData(), crop_size=self.resolution.currentData(),
