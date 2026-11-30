@@ -252,18 +252,9 @@ class MainWindow(QMainWindow):
         self.masks.toggled.connect(self._overlays)
 
     def _open_realtime(self):
-        """Ouvre la fenêtre temps réel, avec ou sans visage de référence initial."""
-        visage_reference = None
-        image_reference = None
-        
-        # Si l'utilisateur a DÉJÀ préparé un visage dans l'interface principale, on le récupère
-        if getattr(self, 'reference_faces', None) and self.reference_list.currentRow() >= 0:
-            visage_reference = self.reference_faces[self.reference_list.currentRow()]
-            image_reference = self.reference
-            
-        # On ouvre la fenêtre (visage_reference et image_reference seront transmis)
+        """Ouvre la fenêtre temps réel — le visage donneur est sélectionné automatiquement depuis la banque."""
         from .realtime_window import RealtimeWindow
-        self.rt_window = RealtimeWindow(self.service, self.settings(), visage_reference, image_reference, self)
+        self.rt_window = RealtimeWindow(self.service, self.settings(), self)
         self.rt_window.show()
 
     def settings(self):
